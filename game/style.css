@@ -1,0 +1,21 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #0a0d1a;
+  min-height: 100%;
+}
+#stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+#game {
+  width: min(1280px, 100vw);
+  height: auto;
+  aspect-ratio: 1280 / 800;
+  image-rendering: pixelated;
+  background: #10142a;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+}
