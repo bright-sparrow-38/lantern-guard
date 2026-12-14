@@ -116,6 +116,80 @@ Three decisions shaped the game:
    AI avoids ending its move in light, relighting a post also herds the
    enemy - the same mechanic serves offence, defence and area denial.
 
+## System design intent
+
+Each system exists to force a specific kind of decision; none of them is
+decoration.
+
+### Speed-interleaved initiative
+
+Turn order is a single queue sorted by speed, not alternating team phases.
+The intent is to make *time* a visible resource: the order bar shows the
+fast Shadow Claw acting before your Bolt Ranger, so a move is often spent
+breaking a line of fire or stepping out of reach rather than dealing
+damage. Decision points: kill the unit that acts next or the unit that
+hits hardest; spend the Mender's heal now or hold it for the guard the
+Nightmare is about to strike; use the Watchman's sweep before or after
+the Claw's activation, knowing the counterattack rules change with the
+order. Because the queue is fully visible, a death is almost always
+traceable to a choice, not to hidden information.
+
+### Lantern light
+
+Light is the game's central terrain, and it is manufactured, not given.
+Lit tiles weaken shadows (+2 damage taken, no darkness bonus) and steady
+guard aim (+10 hit), while dark posts sit on the map as objectives the
+Lamp Mender can claim with an action. The intent is to make positioning
+compound: a post lit in round 2 pays out on every exchange for the rest
+of the map, and because the shadow AI avoids ending its move in light,
+relighting also herds enemies toward the corridors you have covered.
+Decision points: spend the Mender's turn healing now or lighting the
+post that makes the next three turns safer; fight inside your light and
+concede ground, or push into darkness for a kill and accept worse odds;
+which post to light first when the squad can only hold one.
+
+### Stone walls and cover
+
+Walls block movement and ranged line of sight, and any unit hugging a
+wall gains cover (−15 hit against ranged attacks). The intent is to give
+the 12x9 board a readable geometry: corridors, chokepoints and firing
+lanes that both sides must route around, with the Bolt Ranger's Piercing
+Bolt as the one paid exception that ignores cover. Decision points: park
+the Ranger behind a wall corner for cover and accept a narrower firing
+lane; bait a Shadow Archer into the open where it loses cover; spend a
+skill charge on Piercing Bolt to delete a covered target, or save it for
+the Nightmare. The forecast always names cover when it applies, so the
+geometry is priced into every shot before it is taken.
+
+### Rift reinforcements
+
+Rift mouths spawn a shadow every third round up to a shown budget, and
+spawn immediately if the map is ever emptied early. The intent is to put
+a clock on turtling: a squad that sits in its lantern light and waits
+will be outnumbered, while a squad that rushes the rift fights at worse
+odds far from its posts. Decision points: advance to camp the rift's
+spawn tiles or hold the lit ground and absorb waves; burn skills on the
+current wave or save them for the spawn round; split the squad to cover
+two rifts on later maps or stay together and concede one flank. The
+"+N" badge on each rift keeps the remaining pressure legible at a
+glance.
+
+### Three-map campaign and S/A/B/C grades
+
+The campaign escalates by geometry before it escalates by numbers:
+Border Path teaches light and forecasts on an open road, Rift Courtyard
+adds a walled keep, a dark central post and two rifts, and Lantern Tower
+splits the squad across corridors against a full-strength Nightmare.
+Grades (S/A/B/C from rounds against par and guards standing) exist to
+make the same map replayable as an optimisation problem, and the
+between-map upgrade draft (+2 ATK, +4 HP, faster skills, +1 MOVE) lets a
+run specialise: a damage squad clears faster but bleeds, a mobility
+squad lights posts earlier but hits softer. Decision points: chase par
+for the grade or play safe for survivors; draft the upgrade the next
+map's geometry rewards rather than the one that flatters the last map;
+accept a B with four guards standing over an S bought with a death the
+campaign still has to carry.
+
 ## Files
 
 - `main.ts` - hand-in program: copies `game/` and `screenshots/` to the

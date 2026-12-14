@@ -20,29 +20,48 @@ function playUntil(api, predicate, maxSteps = 120) {
   return steps;
 }
 
-// Mid-battle: round 2, the Bolt Ranger is about to act with a Shadow Claw
-// inside crossbow range. Move range, weapon range, the order bar and a
-// live damage forecast are all on screen.
+// Mid-battle, deep enough to show the game at work: by round 4 the squad
+// has traded blows (partial HP bars, acted ticks on the order bar), the
+// rift has reinforced, and the acting guard faces a shadow it can strike.
+// The frozen frame keeps the blue move range, red attackable shadows, the
+// lantern light and a live damage forecast - lethal when one is on offer.
 function shotBattle(api) {
   const { state } = api;
   state.instant = true;
   api.startCampaign();
-  playUntil(api, (unit) => state.round === 2 && unit.kind === 'bolt');
+  let guard = null;
+  let bestTarget = null;
+  for (let attempt = 0; attempt < 4 && !bestTarget; attempt++) {
+    playUntil(api, (unit) => {
+      if (state.round < 4 || unit.side !== 'guard') return false;
+      return !!chooseGuardAction(state, unit).targetId;
+    });
+    guard = api.current();
+    if (!guard || guard.side !== 'guard') break;
+    state.selectedId = guard.id;
+    state.mode = 'move';
+    state.phase = 'player';
+    let bestScore = -1;
+    for (const target of api.shadows()) {
+      api.setHover(target.x, target.y);
+      if (!state.forecast) continue;
+      const score = (state.forecast.lethal ? 1000 : 0) + state.forecast.damage * 10 + state.forecast.hit;
+      if (score > bestScore) {
+        bestScore = score;
+        bestTarget = target;
+      }
+    }
+    if (!bestTarget) api.autoGuardTurn(guard);
+  }
   state.instant = false;
   state.floaters = [];
   state.particles = [];
   for (const u of state.units) u.flash = 0;
-  const bolt = api.byKind('bolt');
-  state.selectedId = bolt.id;
-  state.mode = 'move';
-  state.phase = 'player';
-  const sorted = api
-    .shadows()
-    .slice()
-    .sort((a, b) => Math.abs(a.x - bolt.x) + Math.abs(a.y - bolt.y) - (Math.abs(b.x - bolt.x) + Math.abs(b.y - bolt.y)));
-  for (const target of sorted) {
-    api.setHover(target.x, target.y);
-    if (state.forecast) break;
+  if (guard && bestTarget) {
+    state.selectedId = guard.id;
+    state.mode = 'move';
+    state.phase = 'player';
+    api.setHover(bestTarget.x, bestTarget.y);
   }
   api.freeze();
 }
